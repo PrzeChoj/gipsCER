@@ -1,2 +1,5 @@
 export(symcer_model)
 export(normalizer_ratio)
+export(check_symcer)
+export(enumerate_symcer_colorings)
+export(enumerate_symcer_models)

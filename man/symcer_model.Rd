@@ -22,6 +22,8 @@ Chojecki et al. (2026).
 \details{
 Supply the graph in a known valid order. The constructor checks the input
 representation and assumes the supplied order certifies symmetric CER.
+Use \code{\link{check_symcer}} to find a valid ordering for an arbitrary
+colored graph.
 Vertex positions determine the row and column order to use for the data and
 prior scale matrices in subsequent calls.
 

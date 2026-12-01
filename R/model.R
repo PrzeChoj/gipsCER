@@ -5,12 +5,7 @@ symcer_model <- function(vertex_colors, edge_colors) {
         vertex_colors[1L] != 1L || any(!diff(vertex_colors) %in% 0:1)) {
         stop("vertex_colors must contain consecutive blocks numbered 1, 2, ... in order.")
     }
-    if (!is.matrix(edge_colors) || !is.numeric(edge_colors) ||
-        !identical(dim(edge_colors), c(p, p)) || any(!is.finite(edge_colors)) ||
-        any(edge_colors < 0) || any(edge_colors != trunc(edge_colors)) ||
-        any(diag(edge_colors) != 0) || any(edge_colors != t(edge_colors))) {
-        stop("edge_colors must be a symmetric p by p matrix of nonnegative integers with zero diagonal.")
-    }
+    validate_edge_colors(edge_colors, p)
 
     components <- list()
     for (vertices in split(seq_len(p), vertex_colors)) {
