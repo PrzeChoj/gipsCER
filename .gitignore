@@ -1,0 +1,20 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# Local R session and environment
+.RDataTmp
+.Renviron
+Rplots.pdf
+
+# Package builds and checks
+*.Rcheck/
+/gipsCER_*.tar.gz
+/gipsCER_*.tgz
+/gipsCER_*.zip
+/tests/*.Rout
+/tests/*.Rout.fail
+
+# macOS
+.DS_Store

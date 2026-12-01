@@ -1,0 +1,16 @@
+Package: gipsCER
+Type: Package
+Title: Normalizing Constants for Symmetric Color Elimination-Regular Graphs
+Version: 0.0.1
+Authors@R: person(c("Adam", "Przemysław"), "Chojecki",
+    email = "adam.prze.choj@gmail.com", role = c("aut", "cre"))
+Description: Compute ratios of Diaconis-Ylvisaker normalizing constants for
+    Gaussian graphical models on a given symmetric color elimination-regular
+    graph. A prepared model can be evaluated for multiple data sets and prior
+    hyperparameters using the formula of Chojecki, Graczyk, Ishi and
+    Kolodziejek (2026) <doi:10.48550/arXiv.2601.16945>.
+License: GPL (>= 3)
+Encoding: UTF-8
+Imports: stats
+Suggests: gips
+Config/roxygen2/version: 8.1.0
