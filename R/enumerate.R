@@ -32,10 +32,13 @@ collect_symcer_models <- function(p, inputs, fixed_graph = NULL) {
         rows[[length(rows) + 1L]] <<- list(vertex_colors = vertex_colors,
             edge_colors = edge_colors, vertex_order = order, log_ratio = score)
     }
+    catalogue <- make_edge_catalogue(p, fixed_graph)
     if (is.null(fixed_graph)) {
-        visit_labelled_graphs(p, function(graph) visit_symcer_colorings(graph, collect))
+        visit_labelled_graphs(p, function(graph) {
+            visit_symcer_colorings(graph, collect, catalogue)
+        })
     } else {
-        visit_symcer_colorings(fixed_graph, collect)
+        visit_symcer_colorings(fixed_graph, collect, catalogue)
     }
 
     scores <- vapply(rows, `[[`, numeric(1L), "log_ratio")
@@ -78,23 +81,30 @@ has_color_peo <- function(graph, blocks) {
     TRUE
 }
 
-visit_symcer_colorings <- function(graph, collect) {
+visit_symcer_colorings <- function(graph, collect, catalogue = NULL) {
     p <- nrow(graph)
     # A cpeo on singleton classes is an ordinary perfect elimination order.
     # If none exists, no coloring of this graph can be CER.
     if (!has_color_peo(graph, as.list(seq_len(p)))) return(invisible(NULL))
     edges <- which(upper.tri(graph) & graph, arr.ind = TRUE)
     reversed <- edges[, 2:1, drop = FALSE]
+    if (!is.null(catalogue)) edge_indices <- catalogue$edge_index[edges]
     visit_vertex_partitions(p, function(vertex_colors) {
         blocks <- unname(split(seq_len(p), vertex_colors))
         if (!has_color_peo(graph, blocks)) return(invisible(NULL))
-        visit_edge_partitions(edges, vertex_colors, function(colors) {
+        check_coloring <- function(colors) {
             edge_colors <- matrix(0L, p, p)
             edge_colors[edges] <- colors
             edge_colors[reversed] <- colors
             order <- find_symcer_order(vertex_colors, edge_colors)
             if (!is.null(order)) collect(vertex_colors, edge_colors, order)
-        })
+        }
+        if (is.null(catalogue)) {
+            visit_edge_partitions(edges, vertex_colors, check_coloring)
+        } else {
+            classes <- catalogue$classes(vertex_colors, blocks)
+            visit_edge_covers(edge_indices, classes, check_coloring)
+        }
     })
 }
 
