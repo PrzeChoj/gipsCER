@@ -1,3 +1,4 @@
+#' @export
 check_symcer <- function(vertex_colors, edge_colors) {
     p <- length(vertex_colors)
     if (!is.numeric(vertex_colors) || !is.null(dim(vertex_colors)) || p == 0L ||

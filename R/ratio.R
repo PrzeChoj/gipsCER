@@ -1,4 +1,5 @@
 # The arguments S and D use the same vertex order as the prepared model.
+#' @export
 normalizer_ratio <- function(model, S, n, delta, D, log = FALSE) {
     if (!inherits(model, "symcer_model")) {
         stop("model must be created by symcer_model().", call. = FALSE)
@@ -100,19 +101,26 @@ symmetric_input <- function(x, p, argument) {
     unname(x)
 }
 
+# Vectorized weighted basis, followed by the unnormalized diagonal direction.
+weighted_component_columns <- function(part, root) {
+    ray <- as.vector(root %*% part$W)
+    if (!part$m) return(matrix(ray, ncol = 1L))
+    basis <- vapply(part$U, function(U) as.vector(root %*% U), numeric(length(ray)))
+    cbind(matrix(basis, nrow = length(ray), ncol = part$m), ray)
+}
+
 weighted_log_factors <- function(part, root) {
-    ray <- (root %*% part$W) / sqrt(part$mu)
+    augmented <- weighted_component_columns(part, root)
+    ray_col <- part$m + 1L
+    augmented[, ray_col] <- augmented[, ray_col] / sqrt(part$mu)
     if (!part$m) {
-        return(list(schur = 2 * log(norm(ray, "F")), psi = 0))
+        return(list(schur = 2 * log(norm(augmented, "F")), psi = 0))
     }
 
     # Algorithm 3 uses the Gram matrix of the A-weighted basis. QR of its
     # columns gives the same triangular factor without squaring their
     # condition number. With the ray last, its final squared pivot is the
     # Schur complement; the preceding pivots give det(Psi).
-    basis <- vapply(part$U, function(U) as.vector(root %*% U),
-                    numeric(length(ray)))
-    augmented <- cbind(basis, as.vector(ray))
     triangular <- qr.R(qr(augmented, tol = 0))
     log_pivots <- log(abs(diag(triangular)))
     if (any(!is.finite(log_pivots))) {

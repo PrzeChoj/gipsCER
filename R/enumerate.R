@@ -1,3 +1,4 @@
+#' @export
 enumerate_symcer_colorings <- function(adjacency, S, n, delta, D) {
     if (!is.matrix(adjacency) || nrow(adjacency) < 1L ||
         nrow(adjacency) != ncol(adjacency) ||
@@ -12,6 +13,7 @@ enumerate_symcer_colorings <- function(adjacency, S, n, delta, D) {
     collect_symcer_models(p, inputs, unname(adjacency != 0))
 }
 
+#' @export
 enumerate_symcer_models <- function(S, n, delta, D) {
     if (!is.matrix(S) || nrow(S) < 1L || nrow(S) != ncol(S)) {
         stop("S must be a nonempty square matrix.", call. = FALSE)
