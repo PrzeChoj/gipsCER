@@ -1,3 +1,38 @@
+#' Enumerate and score symmetric CER models
+#'
+#' `enumerate_symcer_colorings()` searches one graph. `enumerate_symcer_models()`
+#' searches all simple undirected graphs on the labelled variables in `S`.
+#'
+#' @rdname enumerate_symcer
+#' @param adjacency Symmetric logical or binary adjacency matrix with zero
+#'   diagonal, in the same vertex order as `S` and `D`.
+#' @inheritParams normalizer_ratio
+#' @param delta Positive prior shape parameter.
+#' @return A data frame with one row per model, or zero rows if none qualify.
+#'   `vertex_colors` and `edge_colors` are list columns in the original vertex
+#'   order. `vertex_order` gives a valid permutation for fitting.
+#'   `ratio` and `log_ratio` give the score from [normalizer_ratio()] and its
+#'   natural log. `status` is `"ok"` or `"improper_prior"`, with `NA` scores
+#'   for an improper prior.
+#' @details Color names and alternative elimination orders give the same model.
+#'   Vertex identities are retained. Exhaustive search is intended for small
+#'   graphs. Before filtering, a graph with \eqn{p} vertices and \eqn{m} edges
+#'   has \eqn{B_p B_m} candidate colorings, where \eqn{B_j} is a Bell number.
+#'   Across all graphs there are 13,155 candidates at four vertices and
+#'   35,285,640 at five.
+#' @seealso [check_symcer()], [fit_symcer()]
+#' @examples
+#' Z <- rbind(c(1, 2, 0), c(0, 1, -1))
+#' S <- crossprod(Z) / nrow(Z)
+#' path <- rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0))
+#' fixed <- enumerate_symcer_colorings(path, S, nrow(Z), 3, diag(3))
+#' nrow(fixed)  # 3
+#'
+#' all_models <- enumerate_symcer_models(S, nrow(Z), 3, diag(3))
+#' nrow(all_models)  # 37
+#' best <- which.max(all_models$log_ratio)
+#' all_models$edge_colors[[best]]
+#' @md
 #' @export
 enumerate_symcer_colorings <- function(adjacency, S, n, delta, D) {
     if (!is.matrix(adjacency) || nrow(adjacency) < 1L ||
@@ -13,6 +48,7 @@ enumerate_symcer_colorings <- function(adjacency, S, n, delta, D) {
     collect_symcer_models(p, inputs, unname(adjacency != 0))
 }
 
+#' @rdname enumerate_symcer
 #' @export
 enumerate_symcer_models <- function(S, n, delta, D) {
     if (!is.matrix(S) || nrow(S) < 1L || nrow(S) != ncol(S)) {

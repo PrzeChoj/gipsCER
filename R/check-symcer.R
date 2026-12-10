@@ -1,3 +1,27 @@
+#' Check whether a colored graph is symmetric CER
+#'
+#' Find a color perfect elimination order satisfying the path-count conditions
+#' (M1) and (M2) of Definition 3.7 in Chojecki et al. (2026).
+#'
+#' @param vertex_colors Positive integer vertex-color labels in any order.
+#' @param edge_colors Symmetric matrix of nonnegative integer edge-color labels.
+#'   The diagonal is zero. Off the diagonal, zero means no edge and each
+#'   positive label denotes one edge color. Vertex colors are labelled separately.
+#' @return A list with logical `is_symcer` and `vertex_order`, one valid permutation
+#'   of vertex indices or `NULL` if none exists. Invalid input raises an error.
+#' @details Before calling [symcer_model()], apply the permutation to both axes
+#'   of the edge matrix and renumber vertex colors in order of appearance.
+#'   Use the same permutation for the data and prior scale matrices.
+#' @seealso [enumerate_symcer_colorings()]
+#' @examples
+#' # The two leaves of the path share a color, and the middle vertex comes first.
+#' v <- c(20, 7, 7)
+#' E <- rbind(c(0, 1, 1), c(1, 0, 0), c(1, 0, 0))
+#' checked <- check_symcer(v, E)
+#' checked$is_symcer
+#' o <- checked$vertex_order
+#' model <- symcer_model(match(v[o], unique(v[o])), E[o, o, drop = FALSE])
+#' @md
 #' @export
 check_symcer <- function(vertex_colors, edge_colors) {
     p <- length(vertex_colors)

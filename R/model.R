@@ -1,3 +1,25 @@
+#' Prepare an ordered symmetric CER model
+#'
+#' Precompute the components used by [normalizer_ratio()] and [fit_symcer()].
+#'
+#' @param vertex_colors Consecutive vertex-color blocks numbered 1, 2, ... in
+#'   a color perfect elimination order satisfying (M1) and (M2).
+#' @inheritParams check_symcer
+#' @return A reusable model of class `symcer_model`. Supply data and prior
+#'   scale matrices in the same vertex order.
+#' @details The constructor assumes a valid order. Use [check_symcer()] to find
+#'   one. For blocks with internal edges, Algorithm 2 uses random combinations
+#'   of intersection matrices, with direct simultaneous decomposition as a
+#'   fallback. Set the R seed to reproduce the draws. The choice of basis
+#'   preserves the model score up to rounding.
+#' @references Chojecki, Graczyk, Ishi and Kołodziejek (2026).
+#'   A new class of colored Gaussian graphical models with explicit normalizing
+#'   constants. \doi{10.48550/arXiv.2601.16945}.
+#' @examples
+#' # A three-vertex path. The two leaves share a vertex color.
+#' edges <- rbind(c(0, 0, 1), c(0, 0, 1), c(1, 1, 0))
+#' model <- symcer_model(c(1, 1, 2), edges)
+#' @md
 #' @export
 symcer_model <- function(vertex_colors, edge_colors) {
     p <- length(vertex_colors)

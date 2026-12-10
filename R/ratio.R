@@ -1,4 +1,37 @@
 # The arguments S and D use the same vertex order as the prepared model.
+#' Evaluate the normalizing-constant ratio for one symCER model
+#'
+#' Computes \eqn{I_{g,c}(\delta+n,D+nS)/I_{g,c}(\delta,D)}. Under equal prior
+#' model probabilities this ratio is proportional to posterior model probability.
+#'
+#' @param model A model prepared by [symcer_model()].
+#' @param S Symmetric positive semidefinite matrix `crossprod(Z) / n`, where
+#'   rows of `Z` are observations with known mean zero. Singular matrices are allowed.
+#' @param n Positive integer number of observations.
+#' @param delta Positive prior shape satisfying the convergence condition below.
+#' @param D Symmetric positive definite prior scale matrix in the same vertex order as `S`.
+#' @param log Return the natural logarithm of the ratio if `TRUE`.
+#' @return A single numeric value on the requested scale.
+#' @details Supply `S` and `D` in model order. Theorem 4.14 requires
+#'   \eqn{\mu_{i,\alpha}(\delta-2)+m_{i,\alpha}+2>0} for each component.
+#'   Algorithm 3 uses QR to compute the Schur complement. Use `log = TRUE`
+#'   for comparisons when the ratio overflows or underflows.
+#' @examples
+#' # Appendix B, equations (35) and (36)
+#' edge_colors <- rbind(
+#'   c(0, 1, 2, 1, 3),
+#'   c(1, 0, 1, 2, 3),
+#'   c(2, 1, 0, 1, 3),
+#'   c(1, 2, 1, 0, 3),
+#'   c(3, 3, 3, 3, 0)
+#' )
+#' model <- symcer_model(c(1, 1, 1, 1, 2), edge_colors)
+#' Z <- rbind(c(1, 1, 1, 1, 1), c(1, -1, 1, -1, 0))
+#' n <- nrow(Z)
+#' S <- crossprod(Z) / n
+#' normalizer_ratio(model, S, n, delta = 3, D = diag(5))             # 5^(-5/2)
+#' normalizer_ratio(model, S, n, delta = 3, D = diag(5), log = TRUE) # -2.5 * log(5)
+#' @md
 #' @export
 normalizer_ratio <- function(model, S, n, delta, D, log = FALSE) {
     if (!inherits(model, "symcer_model")) {

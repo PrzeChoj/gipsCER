@@ -7,8 +7,9 @@ Authors@R: person(c("Adam", "Przemysław"), "Chojecki",
 Description: Compute ratios of Diaconis-Ylvisaker normalizing constants for
     Gaussian graphical models on a given symmetric color elimination-regular
     graph. Recognize such colorings and exhaustively score all models on a
-    fixed graph or across all labelled graphs of a given size. A prepared
-    model can be evaluated for multiple data sets and prior hyperparameters
+    fixed graph or across all labelled graphs of a given size. Compute maximum
+    likelihood estimates of covariance and precision for the selected model.
+    A prepared model can be evaluated for multiple data sets and prior hyperparameters
     using the formula of Chojecki, Graczyk, Ishi and Kolodziejek (2026)
     <doi:10.48550/arXiv.2601.16945>.
 License: GPL (>= 3)
