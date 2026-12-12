@@ -68,6 +68,27 @@ test_that("proportional projected columns give two full 2-by-2 Wishart factors",
                  (3/2)^2, tolerance = 1e-10)
 })
 
+test_that("the coloring of (1234)(56) has the same Gram ranks across seeds", {
+    edges <- rbind(c(0, 1, 2, 1, 3, 4), c(1, 0, 1, 2, 4, 3),
+                   c(2, 1, 0, 1, 3, 4), c(1, 2, 1, 0, 4, 3),
+                   c(3, 4, 3, 4, 0, 5), c(4, 3, 4, 3, 5, 0))
+
+    # Only the constant and alternating modes of the 4-cycle couple to
+    # the 2-cycle. Each contributes one independent direction.
+    for (seed in c(1L, 9L)) {
+        set.seed(seed)
+        model <- symcer_model(c(1, 1, 1, 1, 2, 2), edges)
+        ranks <- vapply(model$components, function(part) part$m, integer(1))
+        expect_identical(sort(ranks), c(0L, 0L, 0L, 1L, 1L))
+
+        # The two coupled modes each contribute 3/2 and the rank-two
+        # eigenspace contributes Gamma(3) / (4 * Gamma(1)) = 1/2.
+        ratio <- normalizer_ratio(model, matrix(0, 6, 6), 2, 2, 2 * diag(6))
+        expect_equal(ratio, 9/8, tolerance = 1e-10)
+        expect_equal(fit_symcer(model, diag(6))$K, diag(6), tolerance = 1e-10)
+    }
+})
+
 test_that("the scalar precision model has a proper prior for delta above one", {
     # With no edges and one vertex color K = k*I_2. Its normalizer is a
     # one-dimensional gamma integral.

@@ -151,15 +151,16 @@ gram_component <- function(frame, masks, vertices, later, p) {
     # Stacking as columns turns Frobenius inner products into a crossproduct.
     columns <- matrix(unlist(projected, use.names = FALSE), ncol = length(masks))
     gram <- crossprod(columns)
-    scale <- max(diag(gram))
-    # An entire projected span can be zero in exact arithmetic. Compare with
-    # the scale of the original masks before using a relative rank tolerance.
-    mask_norm_sq <- max(vapply(masks, sum, numeric(1)))
-    zero_tol <- (64 * p * .Machine$double.eps)^2 * mask_norm_sq
-    if (scale <= zero_tol) {
+
+    # In the orthonormal basis of normalized color masks, the Gram matrix
+    # represents the orthogonal projection B -> B %*% tcrossprod(frame).
+    # Each nonzero Schur complement is again a projection, with trace >= 1.
+    # Undoing normalization only increases its diagonal, so a positive
+    # complete pivot is at least 1 / ncol(gram). Stop halfway to that bound.
+    tol <- 0.5 / ncol(gram)
+    if (max(diag(gram)) <= tol) {
         return(component)
     }
-    tol <- max(zero_tol, ncol(gram) * .Machine$double.eps * scale)
     # A rank-deficient Gram matrix is expected. chol() supplies the attained
     # rank and its pivot indices even when it warns of rank deficiency.
     factor <- suppressWarnings(chol(gram, pivot = TRUE, tol = tol))
